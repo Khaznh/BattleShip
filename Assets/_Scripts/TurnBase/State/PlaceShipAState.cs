@@ -5,6 +5,7 @@ public class PlaceShipAState : State
     private int counter;
     private int direction; // 0 = horizontal, 1 = vertical
 
+
     public PlaceShipAState(FSM fsm) : base(fsm)
     {
     }

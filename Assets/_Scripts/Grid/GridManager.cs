@@ -14,6 +14,7 @@ public class GridManager : MonoBehaviour
     public List<Cell> previewCells;
 
     private bool canPlace;
+    private bool canShoot;
 
     private void Awake()
     {
@@ -134,7 +135,6 @@ public class GridManager : MonoBehaviour
             }
         }
 
-        Debug.Log("A");
         PrintColor();
     }
 
@@ -169,5 +169,315 @@ public class GridManager : MonoBehaviour
         }
 
         previewCells.Clear();
+    }
+
+    public void UpdateColorForAllGrid()
+    {
+        foreach (var cell in cells)
+        {
+            cell.isPreviewed = false;
+            cell.UpdateColor();
+        }
+    }
+
+    public int GetCellShipRemaining()
+    {
+        int count = 0;
+
+        foreach (var state in grid)
+        {
+            if (state == CellStates.Ship)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    public bool ShootingShip(int x, int y)
+    {
+        if (grid[x, y] == CellStates.Empty)
+        {
+            grid[x, y] = CellStates.Miss;
+            cells[x, y].UpdateColor();
+            return false;
+        }
+
+        if (grid[x, y] == CellStates.Ship)
+        {
+            grid[x, y] = CellStates.Hit;
+            cells[x, y].UpdateColor();
+            return true;
+        }
+        return true;
+    }
+
+    public bool ValidForShotting(int x, int y)
+    {
+        if (grid[x, y] == CellStates.Hit || grid[x, y] == CellStates.Miss)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    public void ShowShootingPreview(int x, int y)
+    {
+        ClearPreview();
+
+        if (ValidForShotting(x, y))
+        {
+            canPlace = true;
+        }
+        else
+        {
+            canPlace = false;
+        }
+
+        previewCells.Add(cells[x, y]);
+        PrintColor();
+    }
+
+    public void HideShootingPreview()
+    {
+        ClearPreview();
+    }
+
+    public void ShowBombPowerUpPreview(int x, int y, int direction)
+    {
+        ClearPreview();
+
+        if (direction == 0)
+        {
+            for (int i = 0; i <= width - 1; i++)
+            {
+                if (grid[i, y] == CellStates.Hit || grid[i, y] == CellStates.Miss)
+                {
+                    continue;
+                }
+
+                previewCells.Add(cells[i, y]);
+            }
+        }
+        else if (direction == 1)
+        {
+            for (int i = 0; i <= height - 1; i++)
+            {
+                if (grid[x, i] == CellStates.Hit || grid[x, i] == CellStates.Miss)
+                {
+                    continue;
+                }
+                previewCells.Add(cells[x, i]);
+            }
+        }
+
+        PrintColor();
+    }
+
+    public void ShowPhonePowerUpPreview(int x, int y, int direction)
+    {
+        ClearPreview();
+
+        if (direction == 0)
+        {
+            for (int i = 0; i <= width - 1; i++)
+            {
+                previewCells.Add(cells[i, y]);
+            }
+        }
+        else if (direction == 1)
+        {
+            for (int i = 0; i <= height - 1; i++)
+            {
+                previewCells.Add(cells[x, i]);
+            }
+        }
+
+        PrintColor();
+    }
+
+    public void ShowMagnifierPowerUpPreview(int x, int y)
+    {
+        ClearPreview();
+
+        for (int iX = -1; iX <= 1; iX++)
+        {
+            for (int jY = -1; jY <= 1; jY++)
+            {
+                int rX = x + iX;
+                int rY = y + jY;
+
+                if (rX < 0 || rX > width - 1 || rY < 0 || rY > height - 1)
+                {
+                    continue;
+                }
+
+                previewCells.Add(cells[rX, rY]);
+            }
+        }
+
+        PrintColor();
+    }
+
+    public void ShowFireUpgradePowerUpPreview(int x, int y)
+    {
+        ClearPreview();
+
+        for (int i = -1; i <= 1; i++)
+        {
+            int rX = x + i;
+
+            if (rX < 0 || rX > width - 1)
+            {
+                continue;
+            }
+
+            previewCells.Add(cells[rX, y]);
+        }
+
+        for (int j = -1; j <= 1; j++)
+        {
+            int rY = y + j;
+            if (rY < 0 || rY > height - 1)
+            {
+                continue;
+            }
+            previewCells.Add(cells[x, rY]);
+        }
+
+        PrintColor();
+    }
+
+    public bool BombPowerUpActive(int x, int y, int direction)
+    {
+        bool isHit = false;
+
+        if (direction == 0)
+        {
+            for (int i = 0; i <= width - 1; i++)
+            {
+                if (grid[i, y] == CellStates.Hit || grid[i, y] == CellStates.Miss)
+                {
+                    continue;
+                }
+
+                if (grid[i, y] == CellStates.Ship)
+                {
+                    grid[i, y] = CellStates.Hit;
+                    cells[i, y].UpdateColor();
+                    isHit = true;
+
+                }
+                else if (grid[i, y] == CellStates.Empty)
+                {
+                    grid[i, y] = CellStates.Miss;
+                    cells[i, y].UpdateColor();
+                }
+            }
+        }
+        else if (direction == 1)
+        {
+            for (int i = 0; i <= height - 1; i++)
+            {
+                if (grid[x, i] == CellStates.Hit || grid[x, i] == CellStates.Miss)
+                {
+                    continue;
+                }
+
+                if (grid[x, i] == CellStates.Ship)
+                {
+                    grid[x, i] = CellStates.Hit;
+                    cells[x, i].UpdateColor();
+                    isHit = true;
+
+                }
+                else if (grid[x, i] == CellStates.Empty)
+                {
+                    grid[x, i] = CellStates.Miss;
+                    cells[x, i].UpdateColor();
+                }
+            }
+        }
+
+        return isHit;
+    }
+
+    public int PhonePowerUpActive(int x, int y, int direction)
+    {
+        int count = 0;
+
+        if (direction == 0)
+        {
+            for (int i = 0; i <= width - 1; i++)
+            {
+                if (grid[i, y] == CellStates.Ship)
+                {
+                    count++;
+
+                }
+            }
+        }
+        else if (direction == 1)
+        {
+            for (int i = 0; i <= height - 1; i++)
+            {
+                if (grid[x, i] == CellStates.Ship)
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    public List<Cell> MagnifierPowerUpActive(int x, int y)
+    {
+        List<Cell> revealedCells = new List<Cell>();
+
+        for (int iX = -1; iX <= 1; iX++)
+        {
+            for (int jY = -1; jY <= 1; jY++)
+            {
+                int rX = x + iX;
+                int rY = y + jY;
+
+                if (rX < 0 || rX > width - 1 || rY < 0 || rY > height - 1)
+                {
+                    continue;
+                }
+
+                revealedCells.Add(cells[rX, rY]);
+            }
+        }
+
+        return revealedCells;
+    }
+
+    public void FireUpgradePowerUpActive(int x, int y)
+    {
+        for (int i = -1; i <= 1; i++)
+        {
+            int rX = x + i;
+
+            if (rX < 0 || rX > width - 1)
+            {
+                continue;
+            }
+
+            ShootingShip(rX, y);
+        }
+
+        for (int j = -1; j <= 1; j++)
+        {
+            int rY = y + j;
+            if (rY < 0 || rY > height - 1)
+            {
+                continue;
+            }
+            ShootingShip(rY, y);
+        }
     }
 }

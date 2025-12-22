@@ -17,6 +17,8 @@ public class GameManager : Singleton<GameManager>
     public PlaceShipAState placeShipAState;
     public PlaceShipBState placeShipBState;
     public ShottingAState shottingAState;
+    public ShootingBState shottingBState;
+    public GameOverState gameOverState;
 
     public PlayerInput inputActions;
 
@@ -26,6 +28,14 @@ public class GameManager : Singleton<GameManager>
 
         inputActions = new PlayerInput();
         fsm = new FSM();
+
+        placeShipAState = new PlaceShipAState(fsm);
+        placeShipBState = new PlaceShipBState(fsm);
+        shottingAState = new ShottingAState(fsm);
+        shottingBState = new ShootingBState(fsm);
+        gameOverState = new GameOverState(fsm);
+
+        fsm.Init(placeShipAState);
     }
 
     private void OnEnable()
@@ -39,13 +49,9 @@ public class GameManager : Singleton<GameManager>
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Start()
     {
-        placeShipAState = new PlaceShipAState(fsm);
-        placeShipBState = new PlaceShipBState(fsm);
-        shottingAState = new ShottingAState(fsm);
-
-        fsm.Init(placeShipAState);
+        
     }
 
     // Update is called once per frame
@@ -66,7 +72,7 @@ public class GameManager : Singleton<GameManager>
 
     public void HandleCellPreview(GridManager gridManager, int x, int y)
     {
-        if (fsm.currentState != placeShipAState && fsm.currentState != placeShipBState)
+        if (fsm.currentState == gameOverState)
         {
             return;
         }
@@ -76,11 +82,16 @@ public class GameManager : Singleton<GameManager>
 
     public void HandleCellExitPreview(GridManager gridManager, int x, int y)
     {
-        if (fsm.currentState != placeShipAState && fsm.currentState != placeShipBState)
+        if (fsm.currentState == gameOverState)
         {
             return;
         }
 
         fsm.currentState.HandleCellExitPreview(gridManager);
+    }
+
+    public void UsePowerUp(PowerUp powerUp)
+    {
+        fsm.currentState.UsePowerUp(powerUp);
     }
 }

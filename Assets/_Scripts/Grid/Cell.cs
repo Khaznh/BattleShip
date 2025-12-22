@@ -8,6 +8,8 @@ public class Cell : MonoBehaviour
     public GridManager gridManager;
     public SpriteRenderer spriteRenderer;
 
+    public bool isPreviewed = false;
+
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -21,7 +23,6 @@ public class Cell : MonoBehaviour
     private void OnMouseDown()
     {
         GameManager.Instance.HandleCellClicked(gridManager, x, y);
-        UpdateColor();
     }
 
     private void OnMouseEnter()
@@ -36,19 +37,41 @@ public class Cell : MonoBehaviour
 
     public void UpdateColor()
     {
+        //switch (gridManager.grid[x, y])
+        //{
+        //    case CellStates.Empty:
+        //        spriteRenderer.color = Color.blue;
+        //        break;
+        //    case CellStates.Ship:
+        //        spriteRenderer.color = Color.black;
+        //        break;
+        //    case CellStates.Hit:
+        //        spriteRenderer.color = Color.gray;
+        //        break;
+        //    case CellStates.Miss:
+        //        spriteRenderer.color = Color.cyan;
+        //        break;
+        //}
+
         switch (gridManager.grid[x, y])
         {
             case CellStates.Empty:
-                spriteRenderer.color = Color.blue;
+                spriteRenderer.color = new Color(0.1f, 0.2f, 0.5f);
                 break;
             case CellStates.Ship:
-                spriteRenderer.color = Color.black;
+                if (GameManager.Instance.fsm.currentState == GameManager.Instance.placeShipAState || GameManager.Instance.fsm.currentState == GameManager.Instance.placeShipBState || isPreviewed)
+                {
+                    spriteRenderer.color = Color.black;
+                } else
+                {
+                    spriteRenderer.color = new Color(0.1f, 0.2f, 0.5f);
+                }
                 break;
             case CellStates.Hit:
-                spriteRenderer.color = Color.gray;
+                spriteRenderer.color = Color.red;
                 break;
             case CellStates.Miss:
-                spriteRenderer.color = Color.black;
+                spriteRenderer.color = Color.cyan;
                 break;
         }
     }

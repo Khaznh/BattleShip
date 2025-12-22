@@ -26,4 +26,5 @@ public class State
     public virtual void HandleCellClicked(GridManager gridManager, int x, int y) { }
     public virtual void HandleCellPreview(GridManager gridManager, int x, int y) { }
     public virtual void HandleCellExitPreview(GridManager gridManager) { }
+    public virtual void UsePowerUp(PowerUp powerUp) { }
 }
