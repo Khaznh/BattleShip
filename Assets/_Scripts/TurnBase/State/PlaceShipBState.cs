@@ -20,6 +20,10 @@ public class PlaceShipBState : State
         GameManager.Instance.currentPhase = TurnBasePhase.PlaceShipB;
         GameManager.Instance.boardHolderA.gameObject.SetActive(false);
         GameManager.Instance.boardHolderB.gameObject.SetActive(true);
+        GameManager.Instance.playerCurrentName = PlayerName.B;
+
+        GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+        GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
     }
 
     public override void UpdateLogic()

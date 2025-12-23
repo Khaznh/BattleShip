@@ -7,6 +7,7 @@ public class MagnifierPowerUp : PowerUp
     public MagnifierPowerUp(PlayerName playerName) : base(playerName)
     {
         powerUpType = PowerUpType.Magnifier;
+        powerUpCategory = PowerUpCategory.Support;
     }
 
     public override bool Active(GridManager gridManager, IPowerUp data)

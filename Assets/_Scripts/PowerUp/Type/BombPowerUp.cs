@@ -5,6 +5,7 @@ public class BombPowerUp : PowerUp
     public BombPowerUp(PlayerName playerName) : base(playerName)
     {
         powerUpType = PowerUpType.Bomb;
+        powerUpCategory = PowerUpCategory.Attack;
     }
 
     public override bool Active(GridManager gridManager, IPowerUp data)

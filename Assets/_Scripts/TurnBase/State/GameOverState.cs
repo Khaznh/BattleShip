@@ -16,5 +16,8 @@ public class GameOverState : State
 
         GameManager.Instance.boardHolderA.gameObject.SetActive(false);
         GameManager.Instance.boardHolderB.gameObject.SetActive(false);
+
+        GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+        GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
     }
 }

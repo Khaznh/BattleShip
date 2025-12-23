@@ -7,6 +7,9 @@ public class GameManager : Singleton<GameManager>
     public GameObject boardHolderA;
     public GameObject boardHolderB;
 
+    public GameObject rightPanel;
+    public GameObject leftPanel;
+
     public GridManager gridManagerA;
     public GridManager gridManagerB;
 
@@ -21,6 +24,7 @@ public class GameManager : Singleton<GameManager>
     public GameOverState gameOverState;
 
     public PlayerInput inputActions;
+    public PlayerName playerCurrentName;
 
     public override void Awake()
     {
@@ -51,7 +55,7 @@ public class GameManager : Singleton<GameManager>
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
-        
+
     }
 
     // Update is called once per frame
@@ -93,5 +97,32 @@ public class GameManager : Singleton<GameManager>
     public void UsePowerUp(PowerUp powerUp)
     {
         fsm.currentState.UsePowerUp(powerUp);
+    }
+
+    public void EndTurn()
+    {
+        if (currentPhase == TurnBasePhase.PlaceShipA)
+        {
+            fsm.ChangeState(placeShipBState);
+            return;
+        }
+
+        if (currentPhase == TurnBasePhase.PlaceShipB)
+        {
+            fsm.ChangeState(shottingAState);
+            return;
+        }
+
+        if (currentPhase == TurnBasePhase.ShottingA)
+        {
+            fsm.ChangeState(shottingBState);
+            return;
+        }
+
+        if (currentPhase == TurnBasePhase.ShottingB)
+        {
+            fsm.ChangeState(shottingAState);
+            return;
+        }
     }
 }

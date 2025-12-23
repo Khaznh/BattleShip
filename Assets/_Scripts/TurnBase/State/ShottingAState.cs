@@ -20,8 +20,22 @@ public class ShottingAState : State
         GameManager.Instance.currentPhase = TurnBasePhase.ShottingA;
         GameManager.Instance.boardHolderA.gameObject.SetActive(false);
         GameManager.Instance.boardHolderB.gameObject.SetActive(true);
+        GameManager.Instance.playerCurrentName = PlayerName.A;
+
+        GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
+        GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
 
         GameManager.Instance.gridManagerB.UpdateColorForAllGrid();
+    }
+
+    public override void UpdateLogic()
+    {
+        base.UpdateLogic();
+
+        if (GameManager.Instance.inputActions.Gameplay.Rotate.WasPressedThisFrame())
+        {
+            direction = direction == 0 ? 1 : 0;
+        }
     }
 
     public override void Exit()
@@ -35,7 +49,58 @@ public class ShottingAState : State
         base.HandleCellClicked(gridManager, x, y);
         bool isHit = false;
 
+        if (currentPowerUp == null)
+        {
+            ShootingNormal(gridManager, x, y, isHit);
+            return;
+        }
 
+        if (currentPowerUp.powerUpCategory == PowerUpCategory.Support)
+        {
+            if (currentPowerUp.powerUpType == PowerUpType.Phone)
+            {
+                currentPowerUp.Active(gridManager, new IPhonePowerUp(x, y, direction));
+            }
+            else if (currentPowerUp.powerUpType == PowerUpType.Magnifier)
+            {
+                currentPowerUp.Active(gridManager, new IPositionPowerUp(x, y));
+            }
+
+            UseAndCleanPowerUp();
+            return;
+        }
+
+        if (currentPowerUp.powerUpCategory == PowerUpCategory.Attack)
+        {
+            if (currentPowerUp.powerUpType == PowerUpType.Bomb)
+            {
+                currentPowerUp.Active(gridManager, new IBombPowerUpData(x, y, direction));
+            }
+            else if (currentPowerUp.powerUpType == PowerUpType.FireUpgrade)
+            {
+                currentPowerUp.Active(gridManager, new IPositionPowerUp(x, y));
+            }
+
+            UseAndCleanPowerUp();
+
+            if (gridManager.GetCellShipRemaining() == 0)
+            {
+                GameManager.Instance.fsm.ChangeState(GameManager.Instance.gameOverState);
+            } else
+            {
+                GameManager.Instance.fsm.ChangeState(GameManager.Instance.shottingBState);
+            }
+        }
+    }
+
+    private void UseAndCleanPowerUp()
+    {
+        InventoryManager.Instance.UsePowerUp(currentPowerUp);
+        currentPowerUp = null;
+    }
+
+    private void ShootingNormal(GridManager gridManager, int x, int y, bool isHit)
+    {
         bool canHit = gridManager.ValidForShotting(x, y);
 
         if (!canHit)

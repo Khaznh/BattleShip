@@ -5,6 +5,7 @@ public class PhonePowerUp : PowerUp
     public PhonePowerUp(PlayerName playerName) : base(playerName)
     {
         powerUpType = PowerUpType.Phone;
+        powerUpCategory = PowerUpCategory.Support;
     }
 
     public override bool Active(GridManager gridManager, IPowerUp data)
