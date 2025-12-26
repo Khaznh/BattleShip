@@ -480,4 +480,23 @@ public class GridManager : MonoBehaviour
             ShootingShip(rY, y);
         }
     }
+
+    public Vector2 GetPosOfCell( int shipLength, int x, int y, int dir)
+    {
+        if (dir == 0)
+        {
+            Vector2 currCell = cells[x, y].transform.position;
+            Vector2 endCell = cells[x + shipLength - 1, y].transform.position;
+
+            return (currCell + endCell) / 2;
+        } else if (dir == 1)
+        {
+            Vector2 currCell = cells[x, y].transform.position;
+            Vector2 endCell = cells[x, y + shipLength - 1].transform.position;
+
+            return (currCell + endCell) / 2;
+        }
+        
+        return Vector2.zero;
+    }
 }

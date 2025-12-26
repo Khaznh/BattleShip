@@ -5,6 +5,8 @@ public class ShootingBState : State
     private PowerUp currentPowerUp;
     private int direction;
 
+    private bool canShotAnyMore;
+
     public ShootingBState(FSM fsm) : base(fsm)
     {
     }
@@ -15,6 +17,8 @@ public class ShootingBState : State
         Debug.Log("Enter ShootingBState");
 
         currentPowerUp = null;
+        direction = 0;
+        canShotAnyMore = true;
 
         GameManager.Instance.currentPhase = TurnBasePhase.ShottingB;
 
@@ -46,6 +50,11 @@ public class ShootingBState : State
 
     public override void HandleCellClicked(GridManager gridManager, int x, int y)
     {
+        if (!canShotAnyMore)
+        {
+            return;
+        }
+
         base.HandleCellClicked(gridManager, x, y);
         bool isHit = false;
 
@@ -85,11 +94,13 @@ public class ShootingBState : State
 
             if (gridManager.GetCellShipRemaining() == 0)
             {
+                GameManager.Instance.gameOverState.winner = GameManager.Instance.playerCurrentName;
                 GameManager.Instance.fsm.ChangeState(GameManager.Instance.gameOverState);
+                return;
             }
             else
             {
-                GameManager.Instance.fsm.ChangeState(GameManager.Instance.shottingAState);
+                canShotAnyMore = false;
             }
         }
     }
@@ -116,12 +127,14 @@ public class ShootingBState : State
 
         if (gridManager.GetCellShipRemaining() == 0)
         {
+            GameManager.Instance.gameOverState.winner = GameManager.Instance.playerCurrentName;
             GameManager.Instance.fsm.ChangeState(GameManager.Instance.gameOverState);
+            return;
         }
 
         if (!isHit)
         {
-            GameManager.Instance.fsm.ChangeState(GameManager.Instance.shottingAState);
+            canShotAnyMore = false;
         }
     }
 

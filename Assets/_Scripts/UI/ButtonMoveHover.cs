@@ -31,11 +31,6 @@ public class ButtonMoveHover : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (belongTo != GameManager.Instance.playerCurrentName)
-        {
-            return;
-        }
-
         rectTransform.DOAnchorPos(originalPosition, speed);
     }
 }

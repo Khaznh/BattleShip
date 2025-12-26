@@ -10,6 +10,13 @@ public class GameManager : Singleton<GameManager>
     public GameObject rightPanel;
     public GameObject leftPanel;
 
+    public GameObject shipPanelA;
+    public GameObject shipPanelB;
+
+    public GameObject background;
+    public GameObject backgroundA;
+    public GameObject backgroundB;
+
     public GridManager gridManagerA;
     public GridManager gridManagerB;
 
@@ -25,6 +32,7 @@ public class GameManager : Singleton<GameManager>
 
     public PlayerInput inputActions;
     public PlayerName playerCurrentName;
+    public GameObject shipCellPrefap;
 
     public override void Awake()
     {
@@ -99,16 +107,31 @@ public class GameManager : Singleton<GameManager>
         fsm.currentState.UsePowerUp(powerUp);
     }
 
+    public void PlaceShip(Ship ship)
+    {
+        fsm.currentState.PlaceShip(ship);
+    }
+
     public void EndTurn()
     {
         if (currentPhase == TurnBasePhase.PlaceShipA)
         {
+            if (!placeShipAState.isPlaceDone)
+            {
+                return;
+            }
+
             fsm.ChangeState(placeShipBState);
             return;
         }
 
         if (currentPhase == TurnBasePhase.PlaceShipB)
         {
+            if (!placeShipAState.isPlaceDone)
+            {
+                return;
+            }
+
             fsm.ChangeState(shottingAState);
             return;
         }
@@ -124,5 +147,11 @@ public class GameManager : Singleton<GameManager>
             fsm.ChangeState(shottingAState);
             return;
         }
+    }
+
+    public void GiveUp()
+    {
+        gameOverState.winner = playerCurrentName == PlayerName.A ? PlayerName.B : PlayerName.A;
+        fsm.ChangeState(gameOverState);
     }
 }

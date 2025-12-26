@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class GameOverState : State
 {
+    public PlayerName winner;
+
     public GameOverState(FSM fsm) : base(fsm)
     {
     }
@@ -10,7 +12,7 @@ public class GameOverState : State
     {
         base.Enter();
 
-        Debug.Log("DumaWin roi");
+        Debug.Log($"{winner} roi");
 
         GameManager.Instance.currentPhase = TurnBasePhase.GameOver;
 

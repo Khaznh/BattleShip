@@ -4,6 +4,7 @@ public class ShottingAState : State
 {
     private PowerUp currentPowerUp;
     private int direction;
+    private bool canShotAnyMore;
 
     public ShottingAState(FSM fsm) : base(fsm)
     {
@@ -16,6 +17,7 @@ public class ShottingAState : State
 
         currentPowerUp = null;
         direction = 0;
+        canShotAnyMore = true;
 
         GameManager.Instance.currentPhase = TurnBasePhase.ShottingA;
         GameManager.Instance.boardHolderA.gameObject.SetActive(false);
@@ -24,6 +26,9 @@ public class ShottingAState : State
 
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
+
+        GameManager.Instance.shipPanelA.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+        GameManager.Instance.shipPanelB.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
 
         GameManager.Instance.gridManagerB.UpdateColorForAllGrid();
     }
@@ -46,6 +51,11 @@ public class ShottingAState : State
 
     public override void HandleCellClicked(GridManager gridManager, int x, int y)
     {
+        if (!canShotAnyMore)
+        {
+            return;
+        }
+
         base.HandleCellClicked(gridManager, x, y);
         bool isHit = false;
 
@@ -85,10 +95,12 @@ public class ShottingAState : State
 
             if (gridManager.GetCellShipRemaining() == 0)
             {
+                GameManager.Instance.gameOverState.winner = GameManager.Instance.playerCurrentName;
                 GameManager.Instance.fsm.ChangeState(GameManager.Instance.gameOverState);
+                return;
             } else
             {
-                GameManager.Instance.fsm.ChangeState(GameManager.Instance.shottingBState);
+                canShotAnyMore = false;
             }
         }
     }
@@ -115,12 +127,14 @@ public class ShottingAState : State
 
         if (gridManager.GetCellShipRemaining() == 0)
         {
+            GameManager.Instance.gameOverState.winner = GameManager.Instance.playerCurrentName;
             GameManager.Instance.fsm.ChangeState(GameManager.Instance.gameOverState);
+            return;
         }
 
         if (!isHit)
         {
-            GameManager.Instance.fsm.ChangeState(GameManager.Instance.shottingBState);
+            canShotAnyMore = false;
         }
     }
 

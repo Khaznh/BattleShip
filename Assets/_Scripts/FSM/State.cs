@@ -10,7 +10,7 @@ public class State
 
     }
 
-    public virtual void Enter() 
+    public virtual void Enter()
     {
         timer = Time.time;
     }
@@ -27,4 +27,5 @@ public class State
     public virtual void HandleCellPreview(GridManager gridManager, int x, int y) { }
     public virtual void HandleCellExitPreview(GridManager gridManager) { }
     public virtual void UsePowerUp(PowerUp powerUp) { }
+    public virtual void PlaceShip(Ship ship) { }
 }

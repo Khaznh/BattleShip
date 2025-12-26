@@ -2,9 +2,12 @@ using UnityEngine;
 
 public class PlaceShipAState : State
 {
+    public bool isPlaceDone = false;
+
     private int counter;
     private int direction; // 0 = horizontal, 1 = vertical
 
+    private Ship ship;
 
     public PlaceShipAState(FSM fsm) : base(fsm)
     {
@@ -17,10 +20,17 @@ public class PlaceShipAState : State
 
         counter = 0;
         direction = 0;
+        ship = null;
         GameManager.Instance.currentPhase = TurnBasePhase.PlaceShipA;
         GameManager.Instance.boardHolderA.gameObject.SetActive(true);
         GameManager.Instance.boardHolderB.gameObject.SetActive(false);
         GameManager.Instance.playerCurrentName = PlayerName.A;
+
+        GameManager.Instance.backgroundB.SetActive(false);
+        GameManager.Instance.backgroundA.SetActive(true);
+
+        GameManager.Instance.shipPanelA.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
+        GameManager.Instance.shipPanelB.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
 
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
@@ -45,22 +55,38 @@ public class PlaceShipAState : State
 
     public override void HandleCellClicked(GridManager gridManager, int x, int y)
     {
+        if (counter >= GameManager.Instance.shipSpawnMax)
+        {
+            return;
+        }
+
         if (gridManager.playerName != PlayerName.A)
         {
             return;
         }
 
-        bool canPlaceShip = gridManager.PlaceShip(2, x, y, direction);
+        bool canPlaceShip = gridManager.PlaceShip(ship.length, x, y, direction);
+
 
         if (canPlaceShip)
         {
+            GameObject shipInCell = GameObject.Instantiate(GameManager.Instance.shipCellPrefap, GameManager.Instance.backgroundA.transform);
+            shipInCell.GetComponent<ShipView>().Init(ship, gridManager.GetPosOfCell(ship.length, x, y, direction), direction);
+
             counter++;
+            AlreadyPlaceShip();
         }
 
         if (counter >= GameManager.Instance.shipSpawnMax)
         {
-            GameManager.Instance.fsm.ChangeState(GameManager.Instance.placeShipBState);
+            isPlaceDone = true;
         }
+    }
+
+    private void AlreadyPlaceShip()
+    {
+        ShipManager.Instance.RemoveShip(ship);
+        ship = null;
     }
 
     public override void HandleCellPreview(GridManager gridManager, int x, int y)
@@ -69,8 +95,18 @@ public class PlaceShipAState : State
         {
             return;
         }
-        
-        gridManager.ShowPreview(2, x, y, direction);
+
+        if (ship == null)
+        {
+            ship = ShipManager.Instance.GetFistShip(GameManager.Instance.playerCurrentName);
+
+            if (ship == null)
+            {
+                return;
+            }
+        }
+
+        gridManager.ShowPreview(ship.length, x, y, direction);
     }
 
     public override void HandleCellExitPreview(GridManager gridManager)
@@ -80,5 +116,11 @@ public class PlaceShipAState : State
             return;
         }
         gridManager.HidePreview();
+    }
+
+    public override void PlaceShip(Ship ship)
+    {
+        base.PlaceShip(ship);
+        this.ship = ship;
     }
 }
