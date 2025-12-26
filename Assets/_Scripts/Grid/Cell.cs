@@ -7,12 +7,14 @@ public class Cell : MonoBehaviour
 
     public GridManager gridManager;
     public SpriteRenderer spriteRenderer;
+    public SpriteRenderer border;
 
     public bool isPreviewed = false;
 
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        border = transform.GetChild(0).GetComponent<SpriteRenderer>();
     }
 
     private void Start()
@@ -37,22 +39,6 @@ public class Cell : MonoBehaviour
 
     public void UpdateColor()
     {
-        //switch (gridManager.grid[x, y])
-        //{
-        //    case CellStates.Empty:
-        //        spriteRenderer.color = Color.blue;
-        //        break;
-        //    case CellStates.Ship:
-        //        spriteRenderer.color = Color.black;
-        //        break;
-        //    case CellStates.Hit:
-        //        spriteRenderer.color = Color.gray;
-        //        break;
-        //    case CellStates.Miss:
-        //        spriteRenderer.color = Color.cyan;
-        //        break;
-        //}
-
         switch (gridManager.grid[x, y])
         {
             case CellStates.Empty:
@@ -61,10 +47,20 @@ public class Cell : MonoBehaviour
             case CellStates.Ship:
                 if (GameManager.Instance.fsm.currentState == GameManager.Instance.placeShipAState || GameManager.Instance.fsm.currentState == GameManager.Instance.placeShipBState || isPreviewed)
                 {
-                    spriteRenderer.color = Color.black;
+                    Color colorC = spriteRenderer.color;
+                    colorC.a = 0f;
+                    spriteRenderer.color = colorC;
+
+                    Color borderColor = border.color;
+                    borderColor.a = 0f;
+                    border.color = borderColor;
                 } else
                 {
                     spriteRenderer.color = new Color(0.1f, 0.2f, 0.5f);
+
+                    Color borderColor = border.color;
+                    borderColor.a = 1f;
+                    border.color = borderColor;
                 }
                 break;
             case CellStates.Hit:

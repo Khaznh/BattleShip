@@ -140,6 +140,11 @@ public class ShootingBState : State
 
     public override void HandleCellPreview(GridManager gridManager, int x, int y)
     {
+        if (!canShotAnyMore)
+        {
+            return;
+        }
+
         if (currentPowerUp == null)
         {
             gridManager.ShowShootingPreview(x, y);
