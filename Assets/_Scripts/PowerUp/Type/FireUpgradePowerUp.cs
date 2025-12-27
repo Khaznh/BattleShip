@@ -11,7 +11,7 @@ public class FireUpgradePowerUp : PowerUp
     public override bool Active(GridManager gridManager, IPowerUp data)
     {
         IPositionPowerUp powerUpData = data as IPositionPowerUp;
-        gridManager.FireUpgradePowerUpActive(powerUpData.x, powerUpData.y);
+        gridManager.FireUpgradePowerUpActive(gridManager, powerUpData.x, powerUpData.y);
 
         return true;
     }

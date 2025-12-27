@@ -14,7 +14,7 @@ public class Cell : MonoBehaviour
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        border = transform.GetChild(0).GetComponent<SpriteRenderer>();
+        border = transform.GetChild(0).GetChild(0).GetComponent<SpriteRenderer>();
     }
 
     private void Start()
@@ -47,13 +47,7 @@ public class Cell : MonoBehaviour
             case CellStates.Ship:
                 if (GameManager.Instance.fsm.currentState == GameManager.Instance.placeShipAState || GameManager.Instance.fsm.currentState == GameManager.Instance.placeShipBState || isPreviewed)
                 {
-                    Color colorC = spriteRenderer.color;
-                    colorC.a = 0f;
-                    spriteRenderer.color = colorC;
-
-                    Color borderColor = border.color;
-                    borderColor.a = 0f;
-                    border.color = borderColor;
+                    ClearColor();
                 } else
                 {
                     spriteRenderer.color = new Color(0.1f, 0.2f, 0.5f);
@@ -64,11 +58,22 @@ public class Cell : MonoBehaviour
                 }
                 break;
             case CellStates.Hit:
-                spriteRenderer.color = Color.red;
+                ClearColor();
                 break;
             case CellStates.Miss:
-                spriteRenderer.color = Color.cyan;
+                ClearColor();
                 break;
         }
+    }
+
+    private void ClearColor() 
+    {
+        Color colorC = spriteRenderer.color;
+        colorC.a = 0f;
+        spriteRenderer.color = colorC;
+
+        Color borderColor = border.color;
+        borderColor.a = 0f;
+        border.color = borderColor;
     }
 }

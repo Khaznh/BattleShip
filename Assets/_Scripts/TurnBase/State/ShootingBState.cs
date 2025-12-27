@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ShootingBState : State
 {
@@ -26,6 +27,12 @@ public class ShootingBState : State
         GameManager.Instance.boardHolderB.gameObject.SetActive(false);
         GameManager.Instance.playerCurrentName = PlayerName.B;
 
+        GameManager.Instance.backgroundA.SetActive(true);
+        GameManager.Instance.backgroundB.SetActive(false);
+
+        GameManager.Instance.playerPanelA.GetComponent<CanvasGroup>().alpha = 0.5f;
+        GameManager.Instance.playerPanelB.GetComponent<CanvasGroup>().alpha = 1f;
+
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
 
@@ -40,6 +47,14 @@ public class ShootingBState : State
         {
             direction = direction == 0 ? 1 : 0;
         }
+
+        GameManager.Instance.numBulletB = canShotAnyMore ? 1 : 0;
+        UpdateUI();
+    }
+
+    private void UpdateUI()
+    {
+        GameManager.Instance.playerBText.text = GameManager.Instance.numBulletB.ToString();
     }
 
     public override void Exit()
@@ -120,9 +135,10 @@ public class ShootingBState : State
             return;
         }
 
-        isHit = gridManager.ShootingShip(x, y);
+        GameObject fireEff = GameObject.Instantiate(GameManager.Instance.firePrefaps, GameManager.Instance.backgroundA.transform);
+        fireEff.transform.position = gridManager.GetCellPos(x, y);
 
-
+        isHit = gridManager.ShootingShip(gridManager, x, y);
 
 
         if (gridManager.GetCellShipRemaining() == 0)
@@ -135,6 +151,9 @@ public class ShootingBState : State
         if (!isHit)
         {
             canShotAnyMore = false;
+
+            GameObject missEff = GameObject.Instantiate(GameManager.Instance.missPrefap, GameManager.Instance.backgroundA.transform);
+            missEff.transform.position = gridManager.GetCellPos(x, y);
         }
     }
 

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class PhonePowerUp : PowerUp
 {
+    private PlayerName ownerPlayerName;
+
     public PhonePowerUp(PlayerName playerName) : base(playerName)
     {
         powerUpType = PowerUpType.Phone;
@@ -14,6 +16,10 @@ public class PhonePowerUp : PowerUp
         int countShip = gridManager.PhonePowerUpActive(phoneDate.x, phoneDate.y, phoneDate.direction);
 
         Debug.Log("Phone PowerUp Active: Revealed Ships Count = " + countShip);
+
+        ownerPlayerName = gridManager.playerName == PlayerName.A ? PlayerName.B : PlayerName.A;
+
+        TalkManager.Instance.Talk($"Phone PowerUp Active: there is {countShip} ships cell remaining", ownerPlayerName);
 
         return true;
     }

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PlaceShipBState : State
 {
-    public bool isPlaceDone = false;
+    public bool isPlaceDone;
 
     private int counter;
     private int direction; // 0 = horizontal, 1 = vertical
@@ -20,6 +20,7 @@ public class PlaceShipBState : State
 
         counter = 0;
         direction = 0;
+        isPlaceDone = false;
 
         GameManager.Instance.currentPhase = TurnBasePhase.PlaceShipB;
         GameManager.Instance.boardHolderA.gameObject.SetActive(false);
@@ -27,6 +28,9 @@ public class PlaceShipBState : State
         GameManager.Instance.playerCurrentName = PlayerName.B;
         GameManager.Instance.backgroundB.SetActive(true);
         GameManager.Instance.backgroundA.SetActive(false);
+
+        GameManager.Instance.playerPanelA.GetComponent<CanvasGroup>().alpha = 0.5f;
+        GameManager.Instance.playerPanelB.GetComponent<CanvasGroup>().alpha = 1f;
 
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
@@ -47,9 +51,6 @@ public class PlaceShipBState : State
         base.Exit();
         Debug.Log("Exit PlaceShipBState");
         GameManager.Instance.boardHolderB.SetActive(false);
-
-        GameManager.Instance.backgroundA.SetActive(false);
-        GameManager.Instance.backgroundB.SetActive(false);
     }
 
     public override void HandleCellClicked(GridManager gridManager, int x, int y)
@@ -74,7 +75,7 @@ public class PlaceShipBState : State
         if (canPlaceShip)
         {
             GameObject shipInCell = GameObject.Instantiate(GameManager.Instance.shipCellPrefap, GameManager.Instance.backgroundB.transform);
-            shipInCell.GetComponent<ShipView>().Init(ship, gridManager.GetPosOfCell(ship.length, x, y, direction), direction);
+            shipInCell.GetComponent<ShipView>().Init(ship, gridManager.GetPosOfCellToSpawnShip(ship.length, x, y, direction), direction);
 
             AlreadyPlaceShip();
             counter++;

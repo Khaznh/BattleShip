@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 public class ShottingAState : State
 {
@@ -24,6 +26,15 @@ public class ShottingAState : State
         GameManager.Instance.boardHolderB.gameObject.SetActive(true);
         GameManager.Instance.playerCurrentName = PlayerName.A;
 
+
+        GameManager.Instance.numBulletA = 1;
+
+        GameManager.Instance.backgroundA.SetActive(false);
+        GameManager.Instance.backgroundB.SetActive(true);
+
+        GameManager.Instance.playerPanelA.GetComponent<CanvasGroup>().alpha = 1f;
+        GameManager.Instance.playerPanelB.GetComponent<CanvasGroup>().alpha = 0.5f;
+
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
 
@@ -41,6 +52,14 @@ public class ShottingAState : State
         {
             direction = direction == 0 ? 1 : 0;
         }
+
+        GameManager.Instance.numBulletA = canShotAnyMore ? 1 : 0;
+        UpdateUI();
+    }
+
+    private void UpdateUI()
+    {
+        GameManager.Instance.playerAText.text = GameManager.Instance.numBulletA.ToString();
     }
 
     public override void Exit()
@@ -98,7 +117,8 @@ public class ShottingAState : State
                 GameManager.Instance.gameOverState.winner = GameManager.Instance.playerCurrentName;
                 GameManager.Instance.fsm.ChangeState(GameManager.Instance.gameOverState);
                 return;
-            } else
+            }
+            else
             {
                 canShotAnyMore = false;
             }
@@ -120,8 +140,9 @@ public class ShottingAState : State
             return;
         }
 
-        isHit = gridManager.ShootingShip(x, y);
-
+        GameObject fireEff = GameObject.Instantiate(GameManager.Instance.firePrefaps, GameManager.Instance.backgroundB.transform);
+        fireEff.transform.position = gridManager.GetCellPos(x, y);
+        isHit = gridManager.ShootingShip(gridManager, x, y);
 
 
 
@@ -135,6 +156,9 @@ public class ShottingAState : State
         if (!isHit)
         {
             canShotAnyMore = false;
+
+            GameObject missEff = GameObject.Instantiate(GameManager.Instance.missPrefap, GameManager.Instance.backgroundB.transform);
+            missEff.transform.position = gridManager.GetCellPos(x, y);
         }
     }
 

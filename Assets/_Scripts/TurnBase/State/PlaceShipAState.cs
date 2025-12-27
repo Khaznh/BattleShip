@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlaceShipAState : State
 {
@@ -26,14 +27,23 @@ public class PlaceShipAState : State
         GameManager.Instance.boardHolderB.gameObject.SetActive(false);
         GameManager.Instance.playerCurrentName = PlayerName.A;
 
+        GameManager.Instance.playerAText.text = GameManager.Instance.numBulletA.ToString();
+        GameManager.Instance.playerBText.text = GameManager.Instance.numBulletB.ToString();
+
         GameManager.Instance.backgroundB.SetActive(false);
         GameManager.Instance.backgroundA.SetActive(true);
+
+        GameManager.Instance.playerPanelA.GetComponent<CanvasGroup>().alpha = 1f;
+        GameManager.Instance.playerPanelB.GetComponent<CanvasGroup>().alpha = 0.5f;
 
         GameManager.Instance.shipPanelA.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
         GameManager.Instance.shipPanelB.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
 
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+
+        GameManager.Instance.playerPanelA.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
+        GameManager.Instance.playerPanelB.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
     }
 
     public override void UpdateLogic()
@@ -65,13 +75,23 @@ public class PlaceShipAState : State
             return;
         }
 
+        if (ship == null)
+        {
+            ship = ShipManager.Instance.GetFistShip(GameManager.Instance.playerCurrentName);
+
+            if (ship == null)
+            {
+                return;
+            }
+        }
+
         bool canPlaceShip = gridManager.PlaceShip(ship.length, x, y, direction);
 
 
         if (canPlaceShip)
         {
             GameObject shipInCell = GameObject.Instantiate(GameManager.Instance.shipCellPrefap, GameManager.Instance.backgroundA.transform);
-            shipInCell.GetComponent<ShipView>().Init(ship, gridManager.GetPosOfCell(ship.length, x, y, direction), direction);
+            shipInCell.GetComponent<ShipView>().Init(ship, gridManager.GetPosOfCellToSpawnShip(ship.length, x, y, direction), direction);
 
             counter++;
             AlreadyPlaceShip();

@@ -1,4 +1,6 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameManager : Singleton<GameManager>
 {
@@ -17,6 +19,12 @@ public class GameManager : Singleton<GameManager>
     public GameObject backgroundA;
     public GameObject backgroundB;
 
+    public GameObject playerPanelA;
+    public GameObject playerPanelB;
+
+    public TextMeshProUGUI playerAText;
+    public TextMeshProUGUI playerBText;
+
     public GridManager gridManagerA;
     public GridManager gridManagerB;
 
@@ -33,6 +41,14 @@ public class GameManager : Singleton<GameManager>
     public PlayerInput inputActions;
     public PlayerName playerCurrentName;
     public GameObject shipCellPrefap;
+    public GameObject smokePrefaps;
+    public GameObject firePrefaps;
+    public GameObject missPrefap;
+
+    public int numBulletA = 0;
+    public int numBulletB = 0;
+
+
 
     public override void Awake()
     {
@@ -127,7 +143,7 @@ public class GameManager : Singleton<GameManager>
 
         if (currentPhase == TurnBasePhase.PlaceShipB)
         {
-            if (!placeShipAState.isPlaceDone)
+            if (!placeShipBState.isPlaceDone)
             {
                 return;
             }

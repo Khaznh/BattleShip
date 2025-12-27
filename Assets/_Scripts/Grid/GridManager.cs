@@ -195,7 +195,7 @@ public class GridManager : MonoBehaviour
         return count;
     }
 
-    public bool ShootingShip(int x, int y)
+    public bool ShootingShip(GridManager gridManager, int x, int y)
     {
         if (grid[x, y] == CellStates.Empty)
         {
@@ -207,6 +207,7 @@ public class GridManager : MonoBehaviour
         if (grid[x, y] == CellStates.Ship)
         {
             grid[x, y] = CellStates.Hit;
+            SpawnIfPowerUpHit(gridManager, x, y);
             cells[x, y].UpdateColor();
             return true;
         }
@@ -350,7 +351,7 @@ public class GridManager : MonoBehaviour
         PrintColor();
     }
 
-    public bool BombPowerUpActive(int x, int y, int direction)
+    public bool BombPowerUpActive(GridManager gridManager, int x, int y, int direction)
     {
         bool isHit = false;
 
@@ -366,6 +367,7 @@ public class GridManager : MonoBehaviour
                 if (grid[i, y] == CellStates.Ship)
                 {
                     grid[i, y] = CellStates.Hit;
+                    SpawnIfPowerUpHit(gridManager, i, y);
                     cells[i, y].UpdateColor();
                     isHit = true;
 
@@ -389,6 +391,7 @@ public class GridManager : MonoBehaviour
                 if (grid[x, i] == CellStates.Ship)
                 {
                     grid[x, i] = CellStates.Hit;
+                    SpawnIfPowerUpHit(gridManager, x, i);
                     cells[x, i].UpdateColor();
                     isHit = true;
 
@@ -456,7 +459,7 @@ public class GridManager : MonoBehaviour
         return revealedCells;
     }
 
-    public void FireUpgradePowerUpActive(int x, int y)
+    public void FireUpgradePowerUpActive(GridManager gridManager, int x, int y)
     {
         for (int i = -1; i <= 1; i++)
         {
@@ -467,7 +470,7 @@ public class GridManager : MonoBehaviour
                 continue;
             }
 
-            ShootingShip(rX, y);
+            ShootingShip(gridManager, rX, y);
         }
 
         for (int j = -1; j <= 1; j++)
@@ -477,11 +480,11 @@ public class GridManager : MonoBehaviour
             {
                 continue;
             }
-            ShootingShip(rY, y);
+            ShootingShip(gridManager, x, rY);
         }
     }
 
-    public Vector2 GetPosOfCell( int shipLength, int x, int y, int dir)
+    public Vector2 GetPosOfCellToSpawnShip(int shipLength, int x, int y, int dir)
     {
         if (dir == 0)
         {
@@ -489,14 +492,34 @@ public class GridManager : MonoBehaviour
             Vector2 endCell = cells[x + shipLength - 1, y].transform.position;
 
             return (currCell + endCell) / 2;
-        } else if (dir == 1)
+        }
+        else if (dir == 1)
         {
             Vector2 currCell = cells[x, y].transform.position;
             Vector2 endCell = cells[x, y + shipLength - 1].transform.position;
 
             return (currCell + endCell) / 2;
         }
-        
+
         return Vector2.zero;
+    }
+
+    public Vector2 GetCellPos(int x, int y)
+    {
+        return cells[x, y].transform.position;
+    }
+
+    private void SpawnIfPowerUpHit(GridManager gridManager, int x, int y)
+    {
+        if (GameManager.Instance.playerCurrentName == PlayerName.A)
+        {
+            GameObject hitEff = GameObject.Instantiate(GameManager.Instance.smokePrefaps, GameManager.Instance.backgroundB.transform);
+            hitEff.transform.position = gridManager.GetCellPos(x, y);
+        }
+        else
+        {
+            GameObject hitEff = GameObject.Instantiate(GameManager.Instance.smokePrefaps, GameManager.Instance.backgroundA.transform);
+            hitEff.transform.position = gridManager.GetCellPos(x, y);
+        }
     }
 }

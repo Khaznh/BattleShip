@@ -11,7 +11,7 @@ public class BombPowerUp : PowerUp
     public override bool Active(GridManager gridManager, IPowerUp data)
     {
         var bombData = data as IBombPowerUpData;
-        return gridManager.BombPowerUpActive(bombData.x, bombData.y, bombData.direction);
+        return gridManager.BombPowerUpActive(gridManager, bombData.x, bombData.y, bombData.direction);
     }
 
     public override void Preview(GridManager gridManager, IPowerUp data)
