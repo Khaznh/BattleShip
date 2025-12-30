@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,6 +6,8 @@ using UnityEngine.UI;
 public class GameManager : Singleton<GameManager>
 {
     public TurnBasePhase currentPhase = TurnBasePhase.PlaceShipA;
+
+    public GameMode gameMode;
 
     public GameObject boardHolderA;
     public GameObject boardHolderB;
@@ -24,6 +27,9 @@ public class GameManager : Singleton<GameManager>
 
     public TextMeshProUGUI playerAText;
     public TextMeshProUGUI playerBText;
+
+    public GameObject gameOverPanelA;
+    public GameObject gameOverPanelB;
 
     public GridManager gridManagerA;
     public GridManager gridManagerB;
@@ -48,6 +54,12 @@ public class GameManager : Singleton<GameManager>
     public int numBulletA = 0;
     public int numBulletB = 0;
 
+    //stats
+    public int missA = 0;
+    public int missB = 0;
+
+    public int hitA = 0;
+    public int hitB = 0;
 
 
     public override void Awake()
@@ -64,6 +76,8 @@ public class GameManager : Singleton<GameManager>
         gameOverState = new GameOverState(fsm);
 
         fsm.Init(placeShipAState);
+
+        gameMode = GameModeManager.Instance.currentGameMode;
     }
 
     private void OnEnable()
@@ -122,7 +136,7 @@ public class GameManager : Singleton<GameManager>
     {
         fsm.currentState.UsePowerUp(powerUp);
     }
-
+    
     public void PlaceShip(Ship ship)
     {
         fsm.currentState.PlaceShip(ship);
@@ -148,6 +162,11 @@ public class GameManager : Singleton<GameManager>
                 return;
             }
 
+            if (gameMode == GameMode.Single)
+            {
+                return;
+            }
+
             fsm.ChangeState(shottingAState);
             return;
         }
@@ -160,6 +179,11 @@ public class GameManager : Singleton<GameManager>
 
         if (currentPhase == TurnBasePhase.ShottingB)
         {
+            if (gameMode == GameMode.Single)
+            {
+                return;
+            }
+
             fsm.ChangeState(shottingAState);
             return;
         }
@@ -169,5 +193,10 @@ public class GameManager : Singleton<GameManager>
     {
         gameOverState.winner = playerCurrentName == PlayerName.A ? PlayerName.B : PlayerName.A;
         fsm.ChangeState(gameOverState);
+    }
+
+    private IEnumerator ApplyAILogicC()
+    {
+        yield return StartCoroutine(shottingBState.ApplyAILogicC());
     }
 }

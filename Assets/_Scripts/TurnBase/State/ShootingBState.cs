@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,6 +38,39 @@ public class ShootingBState : State
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
 
         GameManager.Instance.gridManagerA.UpdateColorForAllGrid();
+
+        if (GameManager.Instance.gameMode == GameMode.Single)
+        {
+            GameManager.Instance.StartCoroutine(nameof(ApplyAILogicC));
+        }
+    }
+
+    public IEnumerator ApplyAILogicC()
+    {
+        while (canShotAnyMore)
+        {
+            ApplyAILogic();
+            yield return null;
+        }
+
+        yield return new WaitForSeconds(1f);
+        EndTurn();
+    }
+
+    private void ApplyAILogic()
+    {
+        int x = GameManager.Instance.gridManagerA.width;
+        int y = GameManager.Instance.gridManagerA.height;
+
+        int randomX = Random.Range(0, x);
+        int randomY = Random.Range(0, y);
+
+        ShootingNormal(GameManager.Instance.gridManagerA, randomX, randomY, false);
+    }
+
+    private void EndTurn()
+    {
+        GameManager.Instance.fsm.ChangeState(GameManager.Instance.shottingAState);
     }
 
     public override void UpdateLogic()
@@ -154,6 +188,10 @@ public class ShootingBState : State
 
             GameObject missEff = GameObject.Instantiate(GameManager.Instance.missPrefap, GameManager.Instance.backgroundA.transform);
             missEff.transform.position = gridManager.GetCellPos(x, y);
+            GameManager.Instance.missB++;
+        } else
+        {
+            GameManager.Instance.hitB++;
         }
     }
 

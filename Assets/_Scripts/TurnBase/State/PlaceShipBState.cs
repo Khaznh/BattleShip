@@ -1,3 +1,4 @@
+using System.Runtime.ConstrainedExecution;
 using UnityEngine;
 
 public class PlaceShipBState : State
@@ -34,6 +35,45 @@ public class PlaceShipBState : State
 
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+
+        if (GameManager.Instance.gameMode == GameMode.Single)
+        {
+            while (counter < GameManager.Instance.shipSpawnMax)
+            {
+                ApplyAIPlaceLogic();
+            }
+
+            EndAITurn();
+        }
+    }
+
+    private void ApplyAIPlaceLogic()
+    {
+        int x = GameManager.Instance.gridManagerA.width;
+        int y = GameManager.Instance.gridManagerA.height;
+
+        int randomX = Random.Range(0, x);
+        int randomY = Random.Range(0, y);
+
+        int randomDir = Random.Range(0, 2);
+
+        ship = ShipManager.Instance.GetFistShip(GameManager.Instance.playerCurrentName);
+
+        bool canPlaceShip = GameManager.Instance.gridManagerB.PlaceShip(ship.length, randomX, randomY, randomDir);
+
+        if (canPlaceShip)
+        {
+            GameObject shipInCell = GameObject.Instantiate(GameManager.Instance.shipCellPrefap, GameManager.Instance.backgroundB.transform);
+            shipInCell.GetComponent<ShipView>().Init(ship, GameManager.Instance.gridManagerA.GetPosOfCellToSpawnShip(ship.length, randomX, randomY, randomDir), randomDir);
+
+            AlreadyPlaceShip();
+            counter++;
+        }
+    }
+
+    private void EndAITurn()
+    {
+        GameManager.Instance.fsm.ChangeState(GameManager.Instance.shottingAState);
     }
 
     public override void UpdateLogic()

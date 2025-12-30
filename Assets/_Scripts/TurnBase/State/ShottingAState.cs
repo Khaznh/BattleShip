@@ -159,6 +159,10 @@ public class ShottingAState : State
 
             GameObject missEff = GameObject.Instantiate(GameManager.Instance.missPrefap, GameManager.Instance.backgroundB.transform);
             missEff.transform.position = gridManager.GetCellPos(x, y);
+            GameManager.Instance.missA++;
+        } else
+        {
+            GameManager.Instance.hitA++;
         }
     }
 

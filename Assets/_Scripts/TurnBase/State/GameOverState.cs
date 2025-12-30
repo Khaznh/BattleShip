@@ -25,7 +25,15 @@ public class GameOverState : State
         GameManager.Instance.rightPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
         GameManager.Instance.leftPanel.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
 
+        GameManager.Instance.shipPanelA.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+        GameManager.Instance.shipPanelB.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+
         GameManager.Instance.playerPanelA.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
         GameManager.Instance.playerPanelB.GetComponent<InventoryMoveUI>().MoveToOriginalPosition();
+
+        GameManager.Instance.gameOverPanelA.GetComponent<GameOverPanel>().UpdateInfo(winner);
+        GameManager.Instance.gameOverPanelB.GetComponent<GameOverPanel>().UpdateInfo(winner);
+        GameManager.Instance.gameOverPanelA.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
+        GameManager.Instance.gameOverPanelB.GetComponent<InventoryMoveUI>().MoveToGoatPosition();
     }
 }
